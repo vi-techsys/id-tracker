@@ -47,35 +47,48 @@ include 'header.php';
 </div>
 
 <script>
-    // Generate QR using ZXing Browser library. We'll encode the GUID.
-    (function () {
-        const guid = <?php echo json_encode($r['guid']); ?>;
-        // Use a simple canvas-based QR generator using the library's encoder.
-        // The zxing-js/browser package is primarily for decoding; for generation we can use a small JS fallback.
-        // We'll create a canvas and use an external small QR encoder if ZXing doesn't expose encoder.
+(function () {
+    const guid = <?php echo json_encode($r['guid']); ?>;
+    const baseUrl = <?php echo json_encode(rtrim(get_base_url(), '/')); ?>;
+    const qrText = baseUrl + '/verify.php?guid=' + encodeURIComponent(guid);
 
-        // Fallback: simple QR generation using QRCode.js (small library embed)
-        // We'll inject QRCode library (https://davidshimjs.github.io/qrcodejs/) dynamically.
-        function loadScript(url, cb) {
-            const s = document.createElement('script'); s.src = url; s.onload = cb; document.head.appendChild(s);
-        }
-        loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', function () {
-            const q = new QRCode(document.getElementById('qrcode'), { text: guid, width: 200, height: 200 });
-            document.getElementById('downloadQr').addEventListener('click', function () {
-                const img = document.querySelector('#qrcode img');
-                if (img) {
-                    const src = img.src;
-                    const a = document.createElement('a'); a.href = src; a.download = guid + '.png'; a.click();
-                } else {
-                    // canvas fallback
-                    const canvas = document.querySelector('#qrcode canvas');
-                    if (canvas) {
-                        const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = guid + '.png'; a.click();
-                    }
-                }
-            });
+    // Dynamically load QRCode.js (lightweight and reliable)
+    function loadScript(url, cb) {
+        const s = document.createElement('script');
+        s.src = url;
+        s.onload = cb;
+        document.head.appendChild(s);
+    }
+
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', function () {
+        const q = new QRCode(document.getElementById('qrcode'), { 
+            text: qrText,
+            width: 200,
+            height: 200 
         });
-    })();
+
+        document.getElementById('downloadQr').addEventListener('click', function () {
+            const img = document.querySelector('#qrcode img');
+            const fileName = guid + '.png';
+
+            if (img) {
+                const a = document.createElement('a');
+                a.href = img.src;
+                a.download = fileName;
+                a.click();
+            } else {
+                const canvas = document.querySelector('#qrcode canvas');
+                if (canvas) {
+                    const a = document.createElement('a');
+                    a.href = canvas.toDataURL('image/png');
+                    a.download = fileName;
+                    a.click();
+                }
+            }
+        });
+    });
+})();
 </script>
+
 
 <?php include 'footer.php'; ?>

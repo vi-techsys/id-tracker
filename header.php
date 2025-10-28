@@ -12,6 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <!-- ZXing JS for QR generation -->
     <script src="https://unpkg.com/@zxing/browser@0.0.11/umd/index.min.js"></script>
+    <link rel="icon" type="image/x-icon" href="logo2.jpg">
 </head>
 
 <body>
@@ -22,6 +23,7 @@
                 <ul class="navbar-nav ms-auto">
                     <?php if (is_logged_in()): ?>
                         <li class="nav-item"><a class="nav-link" href="create.php">Create ID</a></li>
+                        <li class="nav-item"><a class="nav-link" href="change_password.php">Change Password</a></li>
                         <li class="nav-item"><a class="nav-link" href="logout.php">Logout</a></li>
                     <?php else: ?>
                         <li class="nav-item"><a class="nav-link" href="login.php">Login</a></li>
